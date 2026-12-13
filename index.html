@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FC Alternance · L'équipe d'Henri</title>
+<meta name="claude:search" content="Tableau de bord d'une équipe d'agents présentée comme un terrain de football en 4-3-3, avec un arbitre, un banc et un remplaçant totem. On touche chaque joueur pour ouvrir son module : mission, statut, actions faites et prochaine action. Un tableau d'affichage, un bandeau en direct et un calendrier de matchs suivent une recherche d'alternance.">
+<style>:root{color-scheme:dark}</style>
+<style>
+  :root{
+    --night:#08140f; --panel:#10241b; --panel2:#163126; --line:#eaf6ef; --g1:#23864c; --g2:#1d7542;
+    --gold:#f5c542; --txt:#ecf4ee; --muted:#9fb8a9; --ok:#3ddc84; --wait:#f5c542; --off:#7f9187; --red:#ff6b6b; --blue:#7cc4ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#173a2a,var(--night));color:var(--txt);line-height:1.45;min-height:100vh}
+  .wrap{max-width:1150px;margin:0 auto;padding:0 16px 40px}
+
+  /* ---------- en-tête stade ---------- */
+  header{padding:26px 16px 8px;text-align:center;position:relative}
+  .crest{width:64px;height:64px;margin:0 auto 8px;border-radius:16px;background:linear-gradient(145deg,var(--gold),#c8901a);display:grid;place-items:center;font-weight:900;color:#0b1a14;font-size:1.3rem;box-shadow:0 6px 24px rgba(245,197,66,.35);animation:float 4s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-5px)}}
+  header h1{font-size:clamp(1.7rem,4.5vw,2.6rem);letter-spacing:.02em}
+  header h1 span{color:var(--gold)}
+  header p{color:var(--muted);margin-top:4px}
+  .live{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:rgba(255,107,107,.12);color:var(--red);font-weight:800;font-size:.78rem;padding:4px 12px;border-radius:20px;letter-spacing:.1em}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1.2s infinite}
+  @keyframes blink{50%{opacity:.2}}
+
+  /* ---------- tableau d'affichage ---------- */
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0 6px}
+  .board div{background:linear-gradient(180deg,#0d1e17,#132d22);border:1px solid rgba(245,197,66,.18);border-radius:12px;padding:12px 8px;text-align:center}
+  .board b{display:block;font-size:2rem;font-family:"Courier New",monospace;color:var(--gold);text-shadow:0 0 12px rgba(245,197,66,.45)}
+  .board small{color:var(--muted);font-size:.78rem}
+  .ticker{overflow:hidden;white-space:nowrap;background:#0b1a14;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:8px 0;margin:10px 0 0;font-size:.86rem}
+  .ticker span{display:inline-block;padding-left:100%;animation:tick 38s linear infinite;color:#d9eee2}
+  @keyframes tick{to{transform:translateX(-100%)}}
+
+  h2{font-size:1.05rem;margin:30px 0 12px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;gap:10px}
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(245,197,66,.4),transparent)}
+
+  /* ---------- terrain ---------- */
+  .stage{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+  .pitch{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;
+    background:repeating-linear-gradient(0deg,var(--g1) 0 8.33%,var(--g2) 8.33% 16.66%);border:3px solid var(--line);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.35),0 20px 50px rgba(0,0,0,.4)}
+  .pitch::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.08),transparent 60%);pointer-events:none}
+  .mk{position:absolute;border:2px solid rgba(234,246,239,.75);pointer-events:none}
+  .half{left:0;right:0;top:50%;height:0;border-width:2px 0 0 0!important}
+  .circle{left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
+  .spot{left:50%;top:50%;width:8px;height:8px;background:var(--line);border-radius:50%;transform:translate(-50%,-50%);border:0}
+  .box-top{left:20%;right:20%;top:-2px;height:15%} .six-top{left:36%;right:36%;top:-2px;height:6%}
+  .box-bot{left:20%;right:20%;bottom:-2px;height:15%} .six-bot{left:36%;right:36%;bottom:-2px;height:6%}
+  .goal-top{left:42%;right:42%;top:-2px;height:1.6%;background:rgba(255,255,255,.25)}
+  .goal-bot{left:42%;right:42%;bottom:-2px;height:1.6%;background:rgba(255,255,255,.25)}
+  .opp{position:absolute;top:2.5%;left:50%;transform:translateX(-50%);font-size:.7rem;font-weight:800;letter-spacing:.12em;color:rgba(255,255,255,.75);text-transform:uppercase;pointer-events:none}
+
+  .player{position:absolute;transform:translate(-50%,-50%);width:min(140px,25%);text-align:center;cursor:pointer;background:none;border:0;color:inherit;font:inherit;z-index:3;transition:transform .2s}
+  .player:hover{transform:translate(-50%,-50%) scale(1.08)}
+  .player.sel .shirt{outline:3px solid var(--gold);outline-offset:3px}
+  .shirt{width:48px;height:48px;margin:0 auto 4px;border-radius:50% 50% 45% 45%;display:grid;place-items:center;font-weight:900;font-size:1.05rem;
+    background:linear-gradient(160deg,#ffffff,#dfe9e3);color:#0b1a14;box-shadow:0 4px 12px rgba(0,0,0,.4);position:relative}
+  .s-ok .shirt{animation:breathe 2.6s ease-in-out infinite}
+  @keyframes breathe{50%{box-shadow:0 4px 12px rgba(0,0,0,.4),0 0 0 7px rgba(61,220,132,.22)}}
+  .shirt::after{content:"";position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+  .s-ok .shirt::after{background:var(--ok)} .s-wait .shirt::after{background:var(--wait)} .s-off .shirt::after{background:var(--off)}
+  .s-off .shirt{opacity:.72}
+  .captain .shirt{background:linear-gradient(160deg,#ffe082,var(--gold))}
+  .captain .shirt::before{content:"C";position:absolute;left:-6px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#0b1a14;color:var(--gold);font-size:.62rem;display:grid;place-items:center;border:1px solid var(--gold)}
+  .player .name{font-size:.76rem;font-weight:800;background:rgba(8,20,15,.85);border-radius:6px;padding:3px 7px;display:inline-block}
+  .player .role{display:block;font-size:.66rem;color:#e0f0e6;margin-top:2px;text-shadow:0 1px 3px #000}
+
+  .ref{position:absolute;z-index:4;transform:translate(-50%,-50%);transition:left 3s ease-in-out,top 3s ease-in-out;cursor:pointer;background:none;border:0;color:inherit;font:inherit;text-align:center}
+  .ref .shirt{background:repeating-linear-gradient(90deg,#111 0 6px,#f5c542 6px 12px);color:#fff;width:40px;height:40px;font-size:.9rem;animation:none}
+  .ref .shirt::after{display:none}
+  .ref .name{font-size:.7rem;font-weight:800;background:#111;color:var(--gold);border-radius:6px;padding:2px 6px}
+
+  .ball{position:absolute;width:18px;height:18px;border-radius:50%;z-index:5;transform:translate(-50%,-50%);pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,#fff 0 30%,#d9d9d9 31% 55%,#333 56% 62%,#fff 63%);box-shadow:0 3px 6px rgba(0,0,0,.5);
+    transition:left .9s cubic-bezier(.45,.05,.3,1),top .9s cubic-bezier(.45,.05,.3,1)}
+  .bubble{position:absolute;z-index:6;transform:translate(-50%,-140%);background:#fff;color:#0b1a14;font-size:.72rem;font-weight:700;padding:5px 9px;border-radius:10px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+  .bubble.on{opacity:1}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+
+  .coach{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:var(--gold);color:#0b1a14;font-weight:900;font-size:.74rem;padding:5px 14px;border-radius:9px 9px 0 0;z-index:3;cursor:pointer;border:0}
+
+  /* ---------- module joueur ---------- */
+  .module{background:var(--panel);border-radius:16px;padding:16px;position:sticky;top:12px;border:1px solid rgba(255,255,255,.06);min-height:300px}
+  .module .top{display:flex;gap:12px;align-items:center}
+  .module .num{width:54px;height:54px;border-radius:14px;background:linear-gradient(145deg,#fff,#cfe0d6);color:#0b1a14;display:grid;place-items:center;font-weight:900;font-size:1.3rem;flex:none}
+  .module h3{font-size:1.05rem} .module .pos{color:var(--muted);font-size:.8rem}
+  .module p.m{margin:12px 0;font-size:.9rem}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+  .stats div{background:var(--panel2);border-radius:10px;padding:8px 4px;text-align:center}
+  .stats b{display:block;color:var(--gold);font-size:1.15rem} .stats small{font-size:.66rem;color:var(--muted)}
+  .bar{height:7px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:4px 0 12px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--gold));border-radius:6px;transition:width .8s}
+  .module h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:10px 0 6px}
+  .module ul{list-style:none;font-size:.84rem}
+  .module li{padding:5px 0 5px 18px;position:relative;border-bottom:1px dashed rgba(255,255,255,.06)}
+  .module li::before{content:"⚽";position:absolute;left:0;font-size:.7rem;top:7px}
+  .module li.next::before{content:"➜";color:var(--gold)}
+  .tag{display:inline-block;font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:20px;margin:2px 4px 0 0}
+  .t-ok{background:rgba(61,220,132,.15);color:var(--ok)} .t-wait{background:rgba(245,197,66,.15);color:var(--wait)} .t-off{background:rgba(127,145,135,.22);color:#c9d6cf}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+  /* ---------- banc ---------- */
+  .bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;background:linear-gradient(180deg,#1b2b24,#12201a);padding:14px;border-radius:16px;border-top:6px solid #3a4b43}
+  .card{background:var(--panel);border-radius:12px;padding:12px 14px;border-left:4px solid var(--off);cursor:pointer;transition:transform .15s}
+  .card:hover{transform:translateY(-3px)}
+  .card.s-ok{border-color:var(--ok)} .card.s-wait{border-color:var(--wait)}
+  .card.totem{background:linear-gradient(135deg,#3a2f0c,#10241b);border-color:var(--gold);box-shadow:0 0 0 1px rgba(245,197,66,.3),0 8px 24px rgba(245,197,66,.12)}
+  .card h3{font-size:.92rem} .card p{font-size:.8rem;color:var(--muted);margin-top:4px}
+
+  /* ---------- matchs ---------- */
+  .matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .match{background:var(--panel);border-radius:12px;padding:12px 14px;position:relative;overflow:hidden}
+  .match::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+  .match.refus::before{background:var(--red)} .match.att::before{background:var(--wait)} .match.ven::before{background:var(--blue)} .match.ss::before{background:var(--off)}
+  .match .d{font-size:.72rem;color:var(--muted)} .match .o{font-weight:800;margin:2px 0} .match .t{font-size:.78rem;color:var(--muted)}
+  .match .r{font-size:.75rem;font-weight:800;margin-top:6px}
+  .refus .r{color:var(--red)} .att .r{color:var(--wait)} .ven .r{color:var(--blue)} .ss .r{color:var(--off)}
+
+  /* ---------- arbitre & journal ---------- */
+  .rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .rule{background:var(--panel);border-radius:12px;padding:12px 14px;display:flex;gap:10px;font-size:.86rem}
+  .card-y,.card-r{flex:none;width:18px;height:26px;border-radius:3px;margin-top:2px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .card-y{background:var(--gold)} .card-r{background:var(--red)}
+  .log li{list-style:none;background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.86rem;display:flex;gap:10px;animation:in .5s both}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+  .log time{color:var(--gold);font-weight:800;flex:none;min-width:56px}
+  .log .who{color:var(--ok);font-weight:700}
+  footer{text-align:center;color:var(--muted);font-size:.76rem;padding:22px}
+  .match.win::before{background:var(--ok)} .win .r{color:var(--ok)}
+  .sync{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);margin-top:8px}
+  .sync i{width:8px;height:8px;border-radius:50%;background:var(--off)} .sync.on i{background:var(--ok);animation:blink 2s infinite}
+  .score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;background:linear-gradient(180deg,#0d1e17,#132d22);border:1px solid rgba(245,197,66,.25);border-radius:16px;padding:16px;margin-top:16px}
+  .score .team{text-align:center;font-weight:900;font-size:.95rem}
+  .score .team small{display:block;font-weight:600;color:var(--muted);font-size:.72rem}
+  .score .res{font-family:"Courier New",monospace;font-size:2.6rem;font-weight:900;color:var(--gold);text-shadow:0 0 16px rgba(245,197,66,.5);white-space:nowrap}
+  .goals{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+  .goal{flex:none;scroll-snap-align:start;background:var(--panel);border-radius:12px;padding:10px 12px;min-width:150px;cursor:pointer;border:1px solid rgba(255,255,255,.06);font-size:.8rem}
+  .goal:hover{border-color:var(--gold)} .goal b{display:block;color:var(--gold);font-size:.74rem} .goal span{font-weight:800}
+  .trophy{display:flex;gap:16px;align-items:center;background:var(--panel);border-radius:16px;padding:16px;margin-top:10px}
+  .cup{width:70px;height:70px;flex:none;filter:grayscale(1) brightness(.6);transition:filter .6s}
+  .trophy.won .cup{filter:none;animation:float 2.5s ease-in-out infinite}
+  .trophy h3{font-size:1rem} .trophy p{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .celebrate{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:50;opacity:0;transition:opacity .3s}
+  .celebrate.on{opacity:1}
+  .celebrate div{font-size:clamp(3rem,12vw,7rem);font-weight:900;color:var(--gold);text-shadow:0 6px 30px rgba(0,0,0,.6),0 0 40px rgba(245,197,66,.6);transform:scale(.6) rotate(-6deg);transition:transform .5s cubic-bezier(.2,1.6,.4,1);text-align:center;line-height:1}
+  .celebrate.on div{transform:scale(1) rotate(-6deg)}
+  .celebrate small{display:block;font-size:clamp(.9rem,3vw,1.3rem);color:#fff;margin-top:10px}
+
+  @media(max-width:860px){.stage{grid-template-columns:1fr}.module{position:static}}
+  @media(max-width:600px){.board{grid-template-columns:repeat(3,1fr)}.board div:nth-child(n+4){grid-column:span 1}.shirt{width:38px;height:38px;font-size:.9rem}.player .role{display:none}.player .name{font-size:.64rem}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="crest">FC</div>
+  <h1>FC <span>Alternance</span></h1>
+  <p>L'équipe d'agents d'Henri · Coach : Henri · Meneur de jeu : Claude</p>
+  <div class="live"><i></i>MATCH EN COURS · SAISON 2026-2027</div>
+</header>
+
+<div class="wrap">
+  <div class="score">
+    <div class="team">FC Alternance<small>buts = entretiens décrochés</small></div>
+    <div class="res" id="res">0 – 0</div>
+    <div class="team">Le marché<small>refus encaissés</small></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="ticker"><span id="ticker"></span></div>
+  <div class="sync" id="sync"><i></i><span>Données du 13 décembre 2026</span></div>
+
+  <h2>Les buts de la saison</h2>
+  <div class="goals" id="goals"></div>
+  <div class="trophy" id="trophy">
+    <svg class="cup" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v10c0 9-6 16-14 16S18 27 18 18z" fill="#f5c542"/><path d="M18 12H9c0 8 4 13 11 14M46 12h9c0 8-4 13-11 14" fill="none" stroke="#f5c542" stroke-width="4"/><rect x="28" y="33" width="8" height="12" fill="#d9a521"/><rect x="20" y="45" width="24" height="6" rx="2" fill="#f5c542"/><rect x="16" y="51" width="32" height="6" rx="2" fill="#b8861a"/></svg>
+    <div><h3 id="trophyT">Trophée : la signature du contrat</h3><p id="trophyP">Il se débloque le jour où un entretien passe en « Accepté » dans Notion.</p></div>
+  </div>
+
+  <h2>Le terrain · 4-3-3</h2>
+  <div class="stage">
+    <div>
+      <div class="pitch" id="pitch">
+        <div class="mk half"></div><div class="mk circle"></div><div class="mk spot"></div>
+        <div class="mk box-top"></div><div class="mk six-top"></div><div class="mk goal-top"></div>
+        <div class="mk box-bot"></div><div class="mk six-bot"></div><div class="mk goal-bot"></div>
+        <div class="opp">But adverse : le contrat d'alternance</div>
+        <div class="ball" id="ball"></div>
+        <div class="bubble" id="bubble"></div>
+        <button class="coach" id="coachBtn">Coach : Henri</button>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--ok)"></i>Actif</span>
+        <span><i style="background:var(--wait)"></i>Partiel</span>
+        <span><i style="background:var(--off)"></i>À activer</span>
+        <span>Touchez un joueur pour ouvrir son module.</span>
+      </div>
+    </div>
+    <aside class="module" id="module"></aside>
+  </div>
+
+  <h2>Le banc</h2>
+  <div class="bench" id="bench"></div>
+
+  <h2>L'arbitre · les règles du jeu</h2>
+  <div class="rules" id="rules"></div>
+
+  <h2>Calendrier des matchs</h2>
+  <div class="matches" id="matches"></div>
+
+  <h2>Journal du meneur de jeu</h2>
+  <ul class="log" id="log"></ul>
+</div>
+
+<div class="celebrate" id="cel"><div>BUT !<small id="celT"></small></div></div>
+<footer>Dernière mise à jour : 13 décembre 2026 · Le détail des entretiens est dans Notion (Suivi des entretiens)</footer>
+
+<script>
+const team = [
+  {n:1,pos:"Gardien",name:"Le Gardien",x:50,y:91,s:"ok",tool:"Gmail",prog:80,
+   mission:"Surveille la boîte mail, repère les convocations et les réponses des recruteurs, signale les urgences.",
+   done:["Convocation Plaine Vallée repérée","Refus Hyggle et Embarq repérés","Demande de note audio Artur'In repérée"],
+   next:["Guetter les réponses de Plaine Vallée, Napta et TAILEMI"],stats:[["12","mails clés"],["3","alertes"],["0","oubli"]]},
+  {n:2,pos:"Latéral droit",name:"L'Agenda",x:86,y:73,s:"ok",tool:"Google Agenda",prog:70,
+   mission:"Gère les entretiens, les rappels et les trajets. Vérifie que chaque rendez-vous est bien dans l'agenda.",
+   done:["Entretien Galadrim du 17 déc. à l'agenda"],next:["Ajouter un rappel pour la note audio Artur'In"],stats:[["1","match à venir"],["17/12","prochain"],["16h45","coup d'envoi"]]},
+  {n:4,pos:"Défenseur central",name:"Le Relecteur",x:62,y:79,s:"ok",tool:"Gmail",prog:100,
+   mission:"Relit chaque mail avant l'envoi : orthographe, ton, formules de politesse. Lit le texte au coach à voix haute s'il le demande.",
+   done:["Remerciement Plaine Vallée relu et lu à voix haute","Relance TAILEMI relue"],next:["Relire la réponse à Artur'In"],stats:[["2","mails relus"],["2","corrections"],["100 %","validés"]]},
+  {n:5,pos:"Défenseur central",name:"Le Contrôleur",x:38,y:79,s:"ok",tool:"Gmail",prog:100,
+   mission:"Vérifie les destinataires, les copies et les pièces jointes. Rien ne part sans le feu vert du coach.",
+   done:["Copie de l'école retirée à la demande du coach","Adresses vérifiées avant envoi"],next:["Contrôler les destinataires du prochain envoi"],stats:[["2","envois"],["1","copie corrigée"],["0","erreur"]]},
+  {n:3,pos:"Latéral gauche",name:"Le Suivi",x:14,y:73,s:"ok",tool:"Notion",prog:75,
+   mission:"Tient à jour les candidatures dans Notion : statuts, relances, dates.",
+   done:["Relance TAILEMI notée dans Notion"],next:["Mettre à jour les statuts après chaque réponse"],stats:[["12","lignes"],["1","relance"],["J+0","à jour"]]},
+  {n:6,pos:"Milieu défensif",name:"Le Veilleur",x:50,y:62,s:"ok",tool:"Veille quotidienne",prog:85,
+   mission:"Cherche chaque matin les offres d'alternance qui correspondent au profil et les envoie par mail.",
+   done:["Veille du 9 décembre : 6 offres"],next:["Veille de demain matin"],stats:[["6","offres hier"],["1/jour","rythme"],["IDF","zone"]]},
+  {n:10,pos:"Meneur de jeu",name:"Claude",x:50,y:45,s:"ok",captain:true,tool:"Tous les outils",prog:90,
+   mission:"Reçoit les consignes du coach et distribue le jeu au bon joueur. Rend compte de chaque action dans le journal.",
+   done:["Création du terrain FC Alternance","Coordination des 6 actions du jour"],next:["Publier le terrain sur GitHub","Fiche de préparation Galadrim"],stats:[["6","passes"],["5","joueurs servis"],["100 %","rendu compte"]]},
+  {n:8,pos:"Milieu relayeur",name:"Le Préparateur",x:77,y:50,s:"ok",tool:"Web + Notion",prog:60,
+   mission:"Prépare les entretiens : fiche entreprise, missions du poste, questions probables, trame de note audio.",
+   done:["Fiche entretien Plaine Vallée","Trame note audio Artur'In"],next:["Fiche Galadrim avant le 17 décembre"],stats:[["2","fiches"],["1","à faire"],["17/12","échéance"]]},
+  {n:7,pos:"Ailier droit",name:"Le Designer",x:82,y:22,s:"off",tool:"Canva",prog:10,
+   mission:"Crée les visuels, le portfolio et les supports graphiques.",done:[],next:["À activer par le coach"],stats:[["0","visuels"],["—",""],["—",""]]},
+  {n:9,pos:"Avant-centre",name:"Le Buteur",x:50,y:15,s:"ok",tool:"Gmail",prog:80,
+   mission:"Rédige les candidatures, les lettres, les relances et les remerciements. Son but : décrocher des entretiens.",
+   done:["Remerciement Plaine Vallée envoyé","Relance TAILEMI envoyée"],next:["Réponse à Artur'In avec le lien audio"],stats:[["2","tirs"],["8","entretiens obtenus"],["2","à jouer"]]},
+  {n:11,pos:"Ailier gauche",name:"Le Réalisateur",x:18,y:22,s:"wait",tool:"Gamma + vidéo",prog:35,
+   mission:"Fait les présentations et les contenus vidéo (teasers, capsules).",
+   done:["Teaser des Foulées Plaine Vallée (test d'entretien)"],next:["À activer pour les prochains tests vidéo"],stats:[["1","teaser"],["30 s","format"],["9:16","vertical"]]}
+];
+const bench = [
+  {n:12,pos:"Remplaçant totem",name:"Le Totem",s:"ok",totem:true,tool:"Notion",prog:100,
+   mission:"Retrace tous les entretiens passés et à venir, leurs résultats et le total. Disponible à tout moment.",
+   done:["Tableau « Suivi des entretiens » créé : 12 lignes","Mails et agenda fouillés depuis juillet"],next:["Ajouter chaque nouvel appel de recruteur dès que le coach le signale"],stats:[["12","lignes"],["8","joués"],["5","refus"]]},
+  {n:14,pos:"Remplaçant",name:"Le Réseauteur",s:"off",tool:"LinkedIn",prog:0,mission:"Optimise le profil LinkedIn et développe le réseau.",done:[],next:["À activer"],stats:[["—",""],["—",""],["—",""]]},
+  {n:15,pos:"Remplaçant",name:"L'Analyste",s:"wait",tool:"Notion",prog:30,mission:"Fait le bilan des candidatures et repère ce qui marche (taux de réponse, types de postes).",done:["Premier bilan : 8 entretiens, 5 refus"],next:["Analyser quels postes donnent le plus d'entretiens"],stats:[["8","matchs"],["0","victoire"],["3","en jeu"]]},
+  {n:16,pos:"Remplaçant",name:"Le Coach d'entretien",s:"off",tool:"Voix",prog:0,mission:"Simulations d'entretien, quand le coach le décide.",done:[],next:["En réserve"],stats:[["—",""],["—",""],["—",""]]},
+  {n:17,pos:"Remplaçant",name:"Brio AI",s:"off",tool:"Projet Brio AI",prog:0,mission:"Joueur dédié au projet Brio AI.",done:[],next:["En réserve"],stats:[["—",""],["—",""],["—",""]]}
+];
+const referee = {n:"A",pos:"Arbitre",name:"L'Arbitre",s:"ok",tool:"Règles du jeu",prog:100,
+  mission:"Fait respecter les règles : aucun envoi sans le feu vert du coach, aucune donnée inventée, aucune action hors jeu. Il siffle quand un joueur dépasse son rôle.",
+  done:["Envoi Plaine Vallée validé après lecture au coach","Ajout de l'école en copie stoppé sur ordre du coach"],next:["Contrôler chaque envoi à venir"],stats:[["2","coups de sifflet"],["0","carton rouge"],["100 %","fair-play"]]};
+const coach = {n:"H",pos:"Entraîneur",name:"Henri",s:"ok",tool:"Décisions",prog:100,
+  mission:"Fixe la stratégie, choisit les postes à viser et donne le feu vert avant chaque envoi.",
+  done:["Feu vert : remerciement Plaine Vallée","Feu vert : relance TAILEMI","Choix : pas de cas pratique La Place du Neuf"],next:["Enregistrer la note audio Artur'In","Jouer le match Galadrim le 17 déc."],stats:[["3","décisions"],["2","feux verts"],["1","match à venir"]]};
+const rules = [
+  ["y","Aucun mail ne part sans le feu vert du coach."],
+  ["y","Le coach peut demander à entendre un texte avant l'envoi."],
+  ["y","Aucun chiffre, aucune date, aucune expérience inventés."],
+  ["r","Carton rouge : envoyer, publier ou supprimer sans accord."],
+  ["y","Chaque action est notée dans le journal du meneur de jeu."],
+  ["y","Chaque appel de recruteur est ajouté au tableau par le Totem."]
+];
+const matches = [
+  ["juil. 2026","EDILEAD","Téléphone","Refus","refus"],
+  ["24 sept.","Institut de Torcy","Présentiel (non joué)","Sans suite","ss"],
+  ["20 oct.","La Place du Neuf","Cas pratique (décliné)","Sans suite","ss"],
+  ["27 oct.","VivaTech","Visio","Refus","refus"],
+  ["6 nov.","Gendarmerie (DGGN)","Présentiel","Refus","refus"],
+  ["17 nov.","TAILEMI","Présentiel","En attente · relancé le 10/12","att"],
+  ["20-25 nov.","Hyggle","Tél. + test + visio","Refus","refus"],
+  ["23 nov.","Embarq","Téléphone","Refus","refus"],
+  ["25-27 nov.","Napta","Visio + téléphone","En attente","att"],
+  ["5 déc.","Artur'In","Note audio","À jouer","ven"],
+  ["8 déc.","Plaine Vallée","Présentiel + test vidéo","En attente","att"],
+  ["7-11 déc.","Malou","Étude de cas","Refus (retour reçu le 11/12)","refus"],
+  ["17 déc.","Galadrim","Visio · 16h45","À jouer","ven"]
+];
+const log = [
+  ["08:01","Claude","Terrain FC Alternance créé : 11 titulaires, 5 remplaçants, un arbitre."],
+  ["07:58","Le Totem","Tableau complété : 12 lignes, 8 entretiens joués."],
+  ["07:56","Le Préparateur","Trame de la note audio Artur'In rangée dans Notion."],
+  ["07:54","Le Buteur","Relance envoyée à TAILEMI, avec feu vert du coach."],
+  ["07:52","Le Totem","Tableau « Suivi des entretiens » créé dans Notion."],
+  ["07:40","L'Arbitre","Copie de l'école retirée du remerciement Plaine Vallée."],
+  ["07:39","Le Buteur","Remerciement envoyé à Plaine Vallée, avec feu vert du coach."]
+];
+const passes = [
+  [1,"Le Gardien relance le jeu"],[5,"Le Contrôleur vérifie"],[6,"Le Veilleur trouve une offre"],[10,"Claude distribue"],
+  [8,"Le Préparateur monte la fiche"],[9,"Le Buteur tente sa chance"],[11,"Le Réalisateur centre"],[10,"Claude temporise"],
+  [3,"Le Suivi met à jour Notion"],[4,"Le Relecteur relit"],[2,"L'Agenda cale le match"],[7,"Le Designer attend son tour"]
+];
+
+const S={ok:["Actif","t-ok"],wait:["Partiel","t-wait"],off:["À activer","t-off"]};
+const $=id=>document.getElementById(id);
+const pitch=$('pitch'),mod=$('module'),ball=$('ball'),bubble=$('bubble');
+let selBtn=null;
+function open(p,btn){
+  if(selBtn) selBtn.classList.remove('sel'); if(btn){btn.classList.add('sel');selBtn=btn;}
+  mod.innerHTML=`<div class="top"><div class="num">${p.n}</div><div><h3>${p.name}</h3><div class="pos">${p.pos} · ${p.tool}</div>
+  <span class="tag ${S[p.s][1]}">${S[p.s][0]}</span></div></div>
+  <p class="m">${p.mission}</p>
+  <div class="stats">${p.stats.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+  <h4>Forme du joueur · ${p.prog} %</h4><div class="bar"><i style="width:0"></i></div>
+  <h4>Actions réalisées</h4><ul>${p.done.length?p.done.map(d=>`<li>${d}</li>`).join(''):'<li style="color:var(--muted)">Pas encore entré en jeu</li>'}</ul>
+  <h4>Prochaine action</h4><ul>${p.next.map(d=>`<li class="next">${d}</li>`).join('')}</ul>`;
+  requestAnimationFrame(()=>{mod.querySelector('.bar i').style.width=p.prog+'%'});
+}
+team.forEach(p=>{
+  const b=document.createElement('button');
+  b.className=`player s-${p.s}${p.captain?' captain':''}`;b.style.left=p.x+'%';b.style.top=p.y+'%';b.dataset.n=p.n;
+  b.innerHTML=`<div class="shirt">${p.n}</div><span class="name">${p.name}</span><span class="role">${p.pos}</span>`;
+  b.onclick=()=>open(p,b);pitch.appendChild(b);
+});
+const ref=document.createElement('button');ref.className='ref';ref.style.left='68%';ref.style.top='36%';
+ref.innerHTML=`<div class="shirt">A</div><span class="name">Arbitre</span>`;ref.onclick=()=>open(referee,null);pitch.appendChild(ref);
+$('coachBtn').onclick=()=>open(coach,null);
+const spots=[[68,36],[32,58],[60,66],[36,30],[64,54],[30,42]];let si=0;
+setInterval(()=>{si=(si+1)%spots.length;ref.style.left=spots[si][0]+'%';ref.style.top=spots[si][1]+'%'},4200);
+
+let pi=0;
+function pass(){
+  const [n,txt]=passes[pi%passes.length];pi++;
+  const p=team.find(t=>t.n===n);
+  ball.style.left=p.x+'%';ball.style.top=(p.y+3.5)+'%';
+  bubble.classList.remove('on');
+  setTimeout(()=>{bubble.textContent=txt;bubble.style.left=p.x+'%';bubble.style.top=(p.y-4)+'%';bubble.classList.add('on')},900);
+}
+ball.style.left='50%';ball.style.top='50%';setTimeout(pass,600);setInterval(pass,2800);
+
+$('bench').innerHTML='';
+bench.forEach(p=>{const d=document.createElement('div');d.className=`card s-${p.s}${p.totem?' totem':''}`;
+  d.innerHTML=`<h3>#${p.n} · ${p.name}${p.totem?' ⭐':''}</h3><p>${p.pos} — ${p.mission}</p><span class="tag ${S[p.s][1]}">${S[p.s][0]}</span>`;
+  d.onclick=()=>open(p,null);$('bench').appendChild(d);});
+$('rules').innerHTML=rules.map(([c,t])=>`<div class="rule"><span class="card-${c}"></span><span>${t}</span></div>`).join('');
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const KIND={"Refus":"refus","En attente de réponse":"att","À venir":"ven","Sans suite":"ss","Accepté":"win"};
+const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const fmt=d=>{if(!d)return"";const x=new Date(d.length>10?d:d+"T12:00:00");return x.getDate()+" "+MOIS[x.getMonth()];};
+let lastGoals=-1;
+function render(rows){
+  // rows: [{date, opp, type, res, kind}]
+  rows.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  $('matches').innerHTML=rows.map(m=>`<div class="match ${m.kind}"><div class="d">${esc(m.dlabel||fmt(m.date))}</div><div class="o">${esc(m.opp)}</div><div class="t">${esc(m.type)}</div><div class="r">${esc(m.res)}</div></div>`).join('');
+  const c=k=>rows.filter(m=>m.kind===k).length;
+  const played=c('refus')+c('att')+c('win'), goals=rows.length;
+  $('res').textContent=goals+" – "+c('refus');
+  const board=[[played,"entretiens joués"],[c('refus'),"refus"],[c('att'),"en attente"],[c('ven'),"à jouer"],[c('win'),"victoire"]];
+  $('board').innerHTML=board.map(([v,l])=>`<div><b data-v="${v}">0</b><small>${l}</small></div>`).join('');
+  document.querySelectorAll('.board b').forEach(b=>{const v=+b.dataset.v;if(!v){b.textContent=0;return}let i=0;const t=setInterval(()=>{b.textContent=++i>=v?v:i;if(i>=v)clearInterval(t)},90)});
+  $('goals').innerHTML=rows.map((m,i)=>`<div class="goal" data-i="${i}"><b>⚽ But n°${i+1} · ${esc(m.dlabel||fmt(m.date))}</b><span>${esc(m.opp)}</span></div>`).join('');
+  $('goals').querySelectorAll('.goal').forEach(g=>g.onclick=()=>celebrate(rows[+g.dataset.i].opp));
+  const won=rows.find(m=>m.kind==='win');
+  $('trophy').classList.toggle('won',!!won);
+  $('trophyT').textContent=won?"Trophée gagné : alternance signée !":"Trophée : la signature du contrat";
+  $('trophyP').textContent=won?("Victoire contre "+won.opp+". Bravo coach !"):"Il se débloque le jour où un entretien passe en « Accepté » dans Notion.";
+  if(lastGoals>=0&&goals>lastGoals)celebrate(rows[rows.length-1].opp);
+  if(won&&lastGoals>=0)celebrate("Alternance signée");
+  lastGoals=goals;
+}
+function celebrate(t){const el=$('cel');$('celT').textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1600);}
+render(matches.map(m=>({dlabel:m[0],date:"",opp:m[1],type:m[2],res:m[3],kind:m[4]})).map((m,i)=>({...m,date:String(i).padStart(2,"0")})));
+setTimeout(()=>celebrate("13 entretiens décrochés"),900);
+
+/* --- synchro en direct avec Notion (si le visiteur y est connecté) --- */
+const DS="collection://432dd41f-472f-81ea-a79d-000bb9597ddd";
+function parse(payload){
+  let p=payload;
+  if(p&&!p.results&&Array.isArray(p.content)){const t=p.content.find(x=>x.type==='text');if(t){try{p=JSON.parse(t.text)}catch(e){}}}
+  if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}
+  return (p&&Array.isArray(p.results))?p.results:null;
+}
+(async()=>{
+  try{
+    const mcp=await claude.use("mcp");
+    if(!mcp)return;
+    mcp.watchTool("Notion","notion-query-data-sources",
+      {data:{mode:"rows",data_source_url:DS,limit:100,filter_properties:["Entreprise","Date","Type","Résultat"]}},
+      ev=>{
+        if(!ev||ev.type!=="data")return;
+        const r=parse(ev.result&&ev.result.payload);
+        if(!r||!r.length)return;
+        const rows=r.map(x=>{
+          let type=x["Type"];try{type=JSON.parse(type).join(" + ")}catch(e){}
+          const res=x["Résultat"]||"";
+          return {date:x["date:Date:start"]||"",opp:String(x["Entreprise"]||"").replace(/ \(via.*\)$/,"").replace("Institut des Langues et du Management Interculturel et Stratégique","Institut de Torcy").replace("Communauté d'Agglomération Plaine Vallée","Plaine Vallée"),
+            type:type||"",res,kind:KIND[res]||"ss"};
+        });
+        render(rows);
+        const s=$('sync');s.classList.add('on');
+        s.querySelector('span').textContent="Synchronisé avec Notion à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+      },{refetchInterval:120000});
+  }catch(e){}
+})();
+$('log').innerHTML=log.map(([t,w,x],i)=>`<li style="animation-delay:${i*.08}s"><time>${t}</time><span><span class="who">${w}</span> · ${x}</span></li>`).join('');
+$('ticker').textContent="⚽ EN DIRECT · Relance envoyée à TAILEMI · Plaine Vallée : remerciement parti, réponse attendue · Napta : contact de référence transmis · Artur'In : note audio à enregistrer · Prochain match : Galadrim, jeudi 17 décembre à 16h45 · Le Totem compte 8 entretiens joués · Allez le FC Alternance ! ⚽";
+open(team.find(t=>t.n===10),pitch.querySelector('[data-n="10"]'));
+</script>
+</body>
+</html>
