@@ -224,7 +224,7 @@ const team = [
   {n:1,pos:"Gardien",name:"Le Gardien",x:50,y:91,s:"ok",tool:"Gmail",prog:80,
    mission:"Surveille la boîte mail, repère les convocations et les réponses des recruteurs, signale les urgences.",
    done:["Convocation Plaine Vallée repérée","Refus Hyggle et Embarq repérés","Demande de note audio Artur'In repérée","Annulation Galadrim repérée le 15 déc. (mail du 10 déc.)"],
-   next:["Guetter la confirmation de Prévoyance Fer et les réponses de Napta et TAILEMI"],stats:[["13","mails clés"],["4","alertes"],["1","repéré tard"]]},
+   next:["Suivre les démarches administratives avec Prévoyance Fer et l'école"],stats:[["13","mails clés"],["4","alertes"],["1","repéré tard"]]},
   {n:2,pos:"Latéral droit",name:"L'Agenda",x:86,y:73,s:"ok",tool:"Google Agenda",prog:70,
    mission:"Gère les entretiens, les rappels et les trajets. Vérifie que chaque rendez-vous est bien dans l'agenda.",
    done:["Entretien Galadrim du 17 déc. à l'agenda","Entretien Galadrim annulé retiré de l'agenda (15 déc.)","Entretien Prévoyance Fer joué le 18 déc. à 9h30"],next:["Ajouter un rappel pour la note audio Artur'In"],stats:[["0","match calé"],["18/12","dernier match"],["9h30","coup d'envoi"]]},
@@ -258,7 +258,7 @@ const team = [
 const bench = [
   {n:12,pos:"Remplaçant totem",name:"Le Totem",s:"ok",totem:true,tool:"Notion",prog:100,
    mission:"Retrace tous les entretiens passés et à venir, leurs résultats et le total. Disponible à tout moment.",
-   done:["Tableau « Suivi des entretiens » créé : 12 lignes","Prévoyance Fer et Needocs ajoutés le 18 déc. (15 lignes)"],next:["Passer Prévoyance Fer en « Accepté » dès la confirmation"],stats:[["15","lignes"],["9","joués"],["7","refus"]]},
+   done:["Tableau « Suivi des entretiens » créé : 12 lignes","Prévoyance Fer et Needocs ajoutés le 18 déc. (15 lignes)"],next:["Suivre le contrat Prévoyance Fer jusqu'à la signature"],stats:[["15","lignes"],["9","joués"],["7","refus"]]},
   {n:14,pos:"Remplaçant",name:"Le Réseauteur",s:"off",tool:"LinkedIn",prog:0,mission:"Optimise le profil LinkedIn et développe le réseau.",done:[],next:["À activer"],stats:[["—",""],["—",""],["—",""]]},
   {n:15,pos:"Remplaçant",name:"L'Analyste",s:"wait",tool:"Notion",prog:30,mission:"Fait le bilan des candidatures et repère ce qui marche (taux de réponse, types de postes).",done:["Premier bilan : 8 entretiens, 5 refus"],next:["Analyser quels postes donnent le plus d'entretiens"],stats:[["8","matchs"],["0","victoire"],["3","en jeu"]]},
   {n:16,pos:"Remplaçant",name:"Le Coach d'entretien",s:"off",tool:"Voix",prog:0,mission:"Simulations d'entretien, quand le coach le décide.",done:[],next:["En réserve"],stats:[["—",""],["—",""],["—",""]]},
@@ -269,7 +269,7 @@ const referee = {n:"A",pos:"Arbitre",name:"L'Arbitre",s:"ok",tool:"Règles du je
   done:["Envoi Plaine Vallée validé après lecture au coach","Ajout de l'école en copie stoppé sur ordre du coach"],next:["Contrôler chaque envoi à venir"],stats:[["2","coups de sifflet"],["0","carton rouge"],["100 %","fair-play"]]};
 const coach = {n:"H",pos:"Entraîneur",name:"Henri",s:"ok",tool:"Décisions",prog:100,
   mission:"Fixe la stratégie, choisit les postes à viser et donne le feu vert avant chaque envoi.",
-  done:["Feu vert : remerciement Plaine Vallée","Feu vert : relance TAILEMI","Choix : pas de cas pratique La Place du Neuf"],next:["Confirmer l'accord de Prévoyance Fer","Préparer l'entretien Needocs / Edilead"],stats:[["3","décisions"],["2","feux verts"],["1","match joué le 18/12"]]};
+  done:["Feu vert : remerciement Plaine Vallée","Feu vert : relance TAILEMI","Choix : pas de cas pratique La Place du Neuf"],next:["Signer le contrat avec Prévoyance Fer","Prévenir l'école et décider pour Needocs / Edilead"],stats:[["3","décisions"],["2","feux verts"],["1","match joué le 18/12"]]};
 const rules = [
   ["y","Aucun mail ne part sans le feu vert du coach."],
   ["y","Le coach peut demander à entendre un texte avant l'envoi."],
@@ -292,10 +292,11 @@ const matches = [
   ["8 déc.","Plaine Vallée","Présentiel + test vidéo","Refus (reçu le 16/12)","refus"],
   ["7-11 déc.","Malou","Étude de cas","Refus (retour reçu le 11/12)","refus"],
   ["17 déc.","Galadrim","Visio · 16h45 (annulé)","Annulé par Galadrim le 10/12","ss"],
-  ["16-18 déc.","Prévoyance Fer","Téléphone + visio Teams","Retour positif · contrat lancé par l'école","att"],
+  ["16-18 déc.","Prévoyance Fer","Téléphone + visio Teams","Accepté · démarches administratives en cours","win"],
   ["17 déc.","Needocs / Edilead","Via l'école","Entretien à caler","ven"]
 ];
 const log = [
+  ["13:50","Le Totem","18/12 · VICTOIRE : Prévoyance Fer accepte, démarches administratives en cours. Trophée débloqué !"],
   ["13:45","Le Totem","18/12 · Prévoyance Fer : retour positif, l'école lance la mise en place du contrat."],
   ["13:44","Le Gardien","18/12 · Needocs / Edilead : fiche Traffic Manager Affiliation transmise par l'école, entretien à préparer."],
   ["13:43","Le Gardien","16/12 · Plaine Vallée a répondu : refus. TAILEMI et Napta relancés le même jour."],
@@ -418,7 +419,7 @@ function parse(payload){
   }catch(e){}
 })();
 $('log').innerHTML=log.map(([t,w,x],i)=>`<li style="animation-delay:${i*.08}s"><time>${t}</time><span><span class="who">${w}</span> · ${x}</span></li>`).join('');
-$('ticker').textContent="⚽ EN DIRECT · Relance envoyée à TAILEMI · Plaine Vallée : remerciement parti, réponse attendue · Napta : contact de référence transmis · Prévoyance Fer : retour positif, l'école lance le contrat · Needocs / Edilead : entretien à préparer · Plaine Vallée : refus reçu le 16/12 · TAILEMI et Napta relancés · Artur'In : note audio à enregistrer · Allez le FC Alternance ! ⚽";
+$('ticker').textContent="⚽ EN DIRECT · Relance envoyée à TAILEMI · Plaine Vallée : remerciement parti, réponse attendue · Napta : contact de référence transmis · BUT ! Prévoyance Fer dit oui : alternance trouvée, démarches administratives en cours · Needocs / Edilead : entretien à préparer · Plaine Vallée : refus reçu le 16/12 · TAILEMI et Napta relancés · Artur'In : note audio à enregistrer · Allez le FC Alternance ! ⚽";
 open(team.find(t=>t.n===10),pitch.querySelector('[data-n="10"]'));
 </script>
 </body>
