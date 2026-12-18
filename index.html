@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FC Alternance · L'équipe d'Henri</title>
+<title>FC Alternance · L&#39;équipe d&#39;Henri</title>
 <meta name="claude:search" content="Tableau de bord d'une équipe d'agents présentée comme un terrain de football en 4-3-3, avec un arbitre, un banc et un remplaçant totem. On touche chaque joueur pour ouvrir son module : mission, statut, actions faites et prochaine action. Un tableau d'affichage, un bandeau en direct et un calendrier de matchs suivent une recherche d'alternance.">
 <style>:root{color-scheme:dark}</style>
 <style>
@@ -172,7 +172,7 @@
   </div>
   <div class="board" id="board"></div>
   <div class="ticker"><span id="ticker"></span></div>
-  <div class="sync" id="sync"><i></i><span>Données du 13 décembre 2026</span></div>
+  <div class="sync" id="sync"><i></i><span>Données du 18 décembre 2026</span></div>
 
   <h2>Les buts de la saison</h2>
   <div class="goals" id="goals"></div>
@@ -217,17 +217,17 @@
 </div>
 
 <div class="celebrate" id="cel"><div>BUT !<small id="celT"></small></div></div>
-<footer>Dernière mise à jour : 13 décembre 2026 · Le détail des entretiens est dans Notion (Suivi des entretiens)</footer>
+<footer>Dernière mise à jour : 18 décembre 2026 · Le détail des entretiens est dans Notion (Suivi des entretiens)</footer>
 
 <script>
 const team = [
   {n:1,pos:"Gardien",name:"Le Gardien",x:50,y:91,s:"ok",tool:"Gmail",prog:80,
    mission:"Surveille la boîte mail, repère les convocations et les réponses des recruteurs, signale les urgences.",
-   done:["Convocation Plaine Vallée repérée","Refus Hyggle et Embarq repérés","Demande de note audio Artur'In repérée"],
-   next:["Guetter les réponses de Plaine Vallée, Napta et TAILEMI"],stats:[["12","mails clés"],["3","alertes"],["0","oubli"]]},
+   done:["Convocation Plaine Vallée repérée","Refus Hyggle et Embarq repérés","Demande de note audio Artur'In repérée","Annulation Galadrim repérée le 15 déc. (mail du 10 déc.)"],
+   next:["Guetter la confirmation de Prévoyance Fer et les réponses de Napta et TAILEMI"],stats:[["13","mails clés"],["4","alertes"],["1","repéré tard"]]},
   {n:2,pos:"Latéral droit",name:"L'Agenda",x:86,y:73,s:"ok",tool:"Google Agenda",prog:70,
    mission:"Gère les entretiens, les rappels et les trajets. Vérifie que chaque rendez-vous est bien dans l'agenda.",
-   done:["Entretien Galadrim du 17 déc. à l'agenda"],next:["Ajouter un rappel pour la note audio Artur'In"],stats:[["1","match à venir"],["17/12","prochain"],["16h45","coup d'envoi"]]},
+   done:["Entretien Galadrim du 17 déc. à l'agenda","Entretien Galadrim annulé retiré de l'agenda (15 déc.)","Entretien Prévoyance Fer joué le 18 déc. à 9h30"],next:["Ajouter un rappel pour la note audio Artur'In"],stats:[["0","match calé"],["18/12","dernier match"],["9h30","coup d'envoi"]]},
   {n:4,pos:"Défenseur central",name:"Le Relecteur",x:62,y:79,s:"ok",tool:"Gmail",prog:100,
    mission:"Relit chaque mail avant l'envoi : orthographe, ton, formules de politesse. Lit le texte au coach à voix haute s'il le demande.",
    done:["Remerciement Plaine Vallée relu et lu à voix haute","Relance TAILEMI relue"],next:["Relire la réponse à Artur'In"],stats:[["2","mails relus"],["2","corrections"],["100 %","validés"]]},
@@ -242,15 +242,15 @@ const team = [
    done:["Veille du 9 décembre : 6 offres"],next:["Veille de demain matin"],stats:[["6","offres hier"],["1/jour","rythme"],["IDF","zone"]]},
   {n:10,pos:"Meneur de jeu",name:"Claude",x:50,y:45,s:"ok",captain:true,tool:"Tous les outils",prog:90,
    mission:"Reçoit les consignes du coach et distribue le jeu au bon joueur. Rend compte de chaque action dans le journal.",
-   done:["Création du terrain FC Alternance","Coordination des 6 actions du jour"],next:["Publier le terrain sur GitHub","Fiche de préparation Galadrim"],stats:[["6","passes"],["5","joueurs servis"],["100 %","rendu compte"]]},
+   done:["Création du terrain FC Alternance","Coordination des 6 actions du jour"],next:["Publier le terrain sur GitHub","Préparer le prochain entretien dès qu'il tombe"],stats:[["6","passes"],["5","joueurs servis"],["100 %","rendu compte"]]},
   {n:8,pos:"Milieu relayeur",name:"Le Préparateur",x:77,y:50,s:"ok",tool:"Web + Notion",prog:60,
    mission:"Prépare les entretiens : fiche entreprise, missions du poste, questions probables, trame de note audio.",
-   done:["Fiche entretien Plaine Vallée","Trame note audio Artur'In"],next:["Fiche Galadrim avant le 17 décembre"],stats:[["2","fiches"],["1","à faire"],["17/12","échéance"]]},
+   done:["Fiche entretien Plaine Vallée","Trame note audio Artur'In"],next:["Fiche Galadrim abandonnée (entretien annulé) : prêt pour le prochain"],stats:[["2","fiches"],["0","à faire"],["—","échéance"]]},
   {n:7,pos:"Ailier droit",name:"Le Designer",x:82,y:22,s:"off",tool:"Canva",prog:10,
    mission:"Crée les visuels, le portfolio et les supports graphiques.",done:[],next:["À activer par le coach"],stats:[["0","visuels"],["—",""],["—",""]]},
   {n:9,pos:"Avant-centre",name:"Le Buteur",x:50,y:15,s:"ok",tool:"Gmail",prog:80,
    mission:"Rédige les candidatures, les lettres, les relances et les remerciements. Son but : décrocher des entretiens.",
-   done:["Remerciement Plaine Vallée envoyé","Relance TAILEMI envoyée"],next:["Réponse à Artur'In avec le lien audio"],stats:[["2","tirs"],["8","entretiens obtenus"],["2","à jouer"]]},
+   done:["Remerciement Plaine Vallée envoyé","Relance TAILEMI envoyée"],next:["Réponse à Artur'In avec le lien audio"],stats:[["2","tirs"],["9","entretiens obtenus"],["1","à jouer"]]},
   {n:11,pos:"Ailier gauche",name:"Le Réalisateur",x:18,y:22,s:"wait",tool:"Gamma + vidéo",prog:35,
    mission:"Fait les présentations et les contenus vidéo (teasers, capsules).",
    done:["Teaser des Foulées Plaine Vallée (test d'entretien)"],next:["À activer pour les prochains tests vidéo"],stats:[["1","teaser"],["30 s","format"],["9:16","vertical"]]}
@@ -258,7 +258,7 @@ const team = [
 const bench = [
   {n:12,pos:"Remplaçant totem",name:"Le Totem",s:"ok",totem:true,tool:"Notion",prog:100,
    mission:"Retrace tous les entretiens passés et à venir, leurs résultats et le total. Disponible à tout moment.",
-   done:["Tableau « Suivi des entretiens » créé : 12 lignes","Mails et agenda fouillés depuis juillet"],next:["Ajouter chaque nouvel appel de recruteur dès que le coach le signale"],stats:[["12","lignes"],["8","joués"],["5","refus"]]},
+   done:["Tableau « Suivi des entretiens » créé : 12 lignes","Prévoyance Fer et Needocs ajoutés le 18 déc. (15 lignes)"],next:["Passer Prévoyance Fer en « Accepté » dès la confirmation"],stats:[["15","lignes"],["9","joués"],["7","refus"]]},
   {n:14,pos:"Remplaçant",name:"Le Réseauteur",s:"off",tool:"LinkedIn",prog:0,mission:"Optimise le profil LinkedIn et développe le réseau.",done:[],next:["À activer"],stats:[["—",""],["—",""],["—",""]]},
   {n:15,pos:"Remplaçant",name:"L'Analyste",s:"wait",tool:"Notion",prog:30,mission:"Fait le bilan des candidatures et repère ce qui marche (taux de réponse, types de postes).",done:["Premier bilan : 8 entretiens, 5 refus"],next:["Analyser quels postes donnent le plus d'entretiens"],stats:[["8","matchs"],["0","victoire"],["3","en jeu"]]},
   {n:16,pos:"Remplaçant",name:"Le Coach d'entretien",s:"off",tool:"Voix",prog:0,mission:"Simulations d'entretien, quand le coach le décide.",done:[],next:["En réserve"],stats:[["—",""],["—",""],["—",""]]},
@@ -269,7 +269,7 @@ const referee = {n:"A",pos:"Arbitre",name:"L'Arbitre",s:"ok",tool:"Règles du je
   done:["Envoi Plaine Vallée validé après lecture au coach","Ajout de l'école en copie stoppé sur ordre du coach"],next:["Contrôler chaque envoi à venir"],stats:[["2","coups de sifflet"],["0","carton rouge"],["100 %","fair-play"]]};
 const coach = {n:"H",pos:"Entraîneur",name:"Henri",s:"ok",tool:"Décisions",prog:100,
   mission:"Fixe la stratégie, choisit les postes à viser et donne le feu vert avant chaque envoi.",
-  done:["Feu vert : remerciement Plaine Vallée","Feu vert : relance TAILEMI","Choix : pas de cas pratique La Place du Neuf"],next:["Enregistrer la note audio Artur'In","Jouer le match Galadrim le 17 déc."],stats:[["3","décisions"],["2","feux verts"],["1","match à venir"]]};
+  done:["Feu vert : remerciement Plaine Vallée","Feu vert : relance TAILEMI","Choix : pas de cas pratique La Place du Neuf"],next:["Confirmer l'accord de Prévoyance Fer","Préparer l'entretien Needocs / Edilead"],stats:[["3","décisions"],["2","feux verts"],["1","match joué le 18/12"]]};
 const rules = [
   ["y","Aucun mail ne part sans le feu vert du coach."],
   ["y","Le coach peut demander à entendre un texte avant l'envoi."],
@@ -284,16 +284,24 @@ const matches = [
   ["20 oct.","La Place du Neuf","Cas pratique (décliné)","Sans suite","ss"],
   ["27 oct.","VivaTech","Visio","Refus","refus"],
   ["6 nov.","Gendarmerie (DGGN)","Présentiel","Refus","refus"],
-  ["17 nov.","TAILEMI","Présentiel","En attente · relancé le 10/12","att"],
+  ["17 nov.","TAILEMI","Présentiel","En attente · relancé le 16/12","att"],
   ["20-25 nov.","Hyggle","Tél. + test + visio","Refus","refus"],
   ["23 nov.","Embarq","Téléphone","Refus","refus"],
-  ["25-27 nov.","Napta","Visio + téléphone","En attente","att"],
+  ["25-27 nov.","Napta","Visio + téléphone","En attente · relancé le 16/12","att"],
   ["5 déc.","Artur'In","Note audio","À jouer","ven"],
-  ["8 déc.","Plaine Vallée","Présentiel + test vidéo","En attente","att"],
+  ["8 déc.","Plaine Vallée","Présentiel + test vidéo","Refus (reçu le 16/12)","refus"],
   ["7-11 déc.","Malou","Étude de cas","Refus (retour reçu le 11/12)","refus"],
-  ["17 déc.","Galadrim","Visio · 16h45","À jouer","ven"]
+  ["17 déc.","Galadrim","Visio · 16h45 (annulé)","Annulé par Galadrim le 10/12","ss"],
+  ["16-18 déc.","Prévoyance Fer","Téléphone + visio Teams","Retour positif · contrat lancé par l'école","att"],
+  ["17 déc.","Needocs / Edilead","Via l'école","Entretien à caler","ven"]
 ];
 const log = [
+  ["13:45","Le Totem","18/12 · Prévoyance Fer : retour positif, l'école lance la mise en place du contrat."],
+  ["13:44","Le Gardien","18/12 · Needocs / Edilead : fiche Traffic Manager Affiliation transmise par l'école, entretien à préparer."],
+  ["13:43","Le Gardien","16/12 · Plaine Vallée a répondu : refus. TAILEMI et Napta relancés le même jour."],
+  ["11:10","Le Totem","18/12 · Prévoyance Fer ajouté dans Notion : échange le 16/12, entretien Teams ce matin."],
+  ["12:36","Le Suivi","15/12 · Galadrim passé en « Sans suite » dans Notion et retiré de l'agenda, avec feu vert du coach."],
+  ["12:35","Le Gardien","15/12 · Galadrim a annulé le premier échange du 17 déc. (mail du 10 déc. : profil revu vers growth, data et IA)."],
   ["08:01","Claude","Terrain FC Alternance créé : 11 titulaires, 5 remplaçants, un arbitre."],
   ["07:58","Le Totem","Tableau complété : 12 lignes, 8 entretiens joués."],
   ["07:56","Le Préparateur","Trame de la note audio Artur'In rangée dans Notion."],
@@ -360,7 +368,7 @@ function render(rows){
   rows.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   $('matches').innerHTML=rows.map(m=>`<div class="match ${m.kind}"><div class="d">${esc(m.dlabel||fmt(m.date))}</div><div class="o">${esc(m.opp)}</div><div class="t">${esc(m.type)}</div><div class="r">${esc(m.res)}</div></div>`).join('');
   const c=k=>rows.filter(m=>m.kind===k).length;
-  const played=c('refus')+c('att')+c('win'), goals=rows.length;
+  const played=rows.filter(m=>['refus','att','win'].includes(m.kind)&&!/^(Test pratique|Étude de cas)$/.test(m.type)).length, goals=rows.length;
   $('res').textContent=goals+" – "+c('refus');
   const board=[[played,"entretiens joués"],[c('refus'),"refus"],[c('att'),"en attente"],[c('ven'),"à jouer"],[c('win'),"victoire"]];
   $('board').innerHTML=board.map(([v,l])=>`<div><b data-v="${v}">0</b><small>${l}</small></div>`).join('');
@@ -410,7 +418,7 @@ function parse(payload){
   }catch(e){}
 })();
 $('log').innerHTML=log.map(([t,w,x],i)=>`<li style="animation-delay:${i*.08}s"><time>${t}</time><span><span class="who">${w}</span> · ${x}</span></li>`).join('');
-$('ticker').textContent="⚽ EN DIRECT · Relance envoyée à TAILEMI · Plaine Vallée : remerciement parti, réponse attendue · Napta : contact de référence transmis · Artur'In : note audio à enregistrer · Prochain match : Galadrim, jeudi 17 décembre à 16h45 · Le Totem compte 8 entretiens joués · Allez le FC Alternance ! ⚽";
+$('ticker').textContent="⚽ EN DIRECT · Relance envoyée à TAILEMI · Plaine Vallée : remerciement parti, réponse attendue · Napta : contact de référence transmis · Prévoyance Fer : retour positif, l'école lance le contrat · Needocs / Edilead : entretien à préparer · Plaine Vallée : refus reçu le 16/12 · TAILEMI et Napta relancés · Artur'In : note audio à enregistrer · Allez le FC Alternance ! ⚽";
 open(team.find(t=>t.n===10),pitch.querySelector('[data-n="10"]'));
 </script>
 </body>
